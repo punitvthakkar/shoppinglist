@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>India gifts</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f4f3ef;color:#1a1a1a;max-width:520px;margin:0 auto;padding:16px;-webkit-tap-highlight-color:transparent}
+.tabs{display:flex;gap:6px;margin-bottom:16px;position:sticky;top:0;background:#f4f3ef;padding:8px 0;z-index:5}
+.tabs button{flex:1;padding:10px 0;border-radius:10px;border:1px solid #d6d4cc;background:#fff;font-size:14px;font-weight:500;color:#1a1a1a;cursor:pointer}
+.tabs button.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0;background:#e9e7e0;color:#555}
+.ross{background:#fde4e4;color:#b3261e}
+.edeka{background:#fdf1c7;color:#7a5a00}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e3e1da;cursor:pointer}
+.row.got .nm{text-decoration:line-through;color:#999}
+.box{width:24px;height:24px;border-radius:7px;border:1.5px solid #bbb;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;color:#fff}
+.row.got .box{background:#2e7d32;border-color:#2e7d32}
+.nm{font-size:15px;font-weight:500}
+.sb{font-size:13px;color:#777;margin-top:2px}
+.qty{font-size:18px;font-weight:600}
+.card{background:#fff;border-radius:20px;padding:24px;border:1px solid #e3e1da;touch-action:pan-y;user-select:none;transition:transform .25s}
+.big{font-size:26px;font-weight:600}
+.bigq{font-size:44px;font-weight:600}
+.btns{display:flex;gap:24px;justify-content:center;margin-top:20px}
+.btns button{width:72px;height:72px;border-radius:50%;border:1.5px solid #ccc;background:#fff;font-size:26px;cursor:pointer}
+.btns .ok{border-color:#2e7d32;color:#2e7d32}
+.hint{text-align:center;font-size:12px;color:#999;margin-top:10px}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:#777;margin-bottom:10px}
+h3{display:flex;align-items:center;gap:8px;margin:20px 0 4px;font-size:15px}
+.av{width:38px;height:38px;border-radius:50%;background:#e9e7e0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.reset{display:block;margin:24px auto 0;padding:8px 16px;border-radius:10px;border:1px solid #d6d4cc;background:#fff;font-size:13px;color:#777;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="tabs" id="tabs"></div>
+<div id="view"></div>
+<script>
+const P=[
+["Freeze-dried fruit","Rossmann","enerBiO, no added sugar",[["Dad",1],["Motabhai family – son (12)",1],["Palak Didi family – daughter (6)",1],["Gopal family – daughter (6)",1],["Dhrumil family – daughters (1 & 3)",2]]],
+["Halstee","Rossmann","",[["Pankti",1]]],
+["Korean sunscreen","Rossmann","Beauty of Joseon Relief Sun · else COSRX or ISANA Korean",[["Shailly",1],["Aditi (Nipun's wife)",1],["Bhawna",1],["Rushita",1],["Aditi (mid 30s)",1]]],
+["COSRX Snail Mucin Essence","Rossmann","K-beauty shelf",[["Shailly",1]]],
+["Kneipp gift set","Rossmann","Christmas gift-set display",[["Sanchit & Shailly",1]]],
+["Weleda Calendula baby cream","Rossmann","or Sebamed / Bübchen baby",[["Nipun & Aditi – baby (5 mo)",1]]],
+["Pistachios","Edeka","Lidl if short",[["Mahima Dad",2],["Mama",1],["Masa",1],["Motabapa",1],["Kaka",1],["Nipun",1],["Das",1],["Saurabh",1],["Imran",1],["Angshuman",1]]],
+["Lebkuchen spice mix","Edeka","Ostmann Lebkuchengewürz · Lidl if short",[["Jinit",1],["Motabhai family – parents",1],["Palak Didi family – parents",1],["Mansi & Shivam",1],["Devanshi & Umang",1],["Gopal family – parents",1],["Pinky Didi family – parents",1],["Birju Didi family – parents",1],["Hetal Didi family – parents",1],["Bunty Bhai family",1],["Sanchit & Shailly",1],["Nipun",1],["Das",1],["Saurabh",1],["Dhrumil family – parents",1],["Imran",1],["Angshuman",1],["Spares",3]]],
+["Chocolate-coated strawberries","Edeka","",[["Bulbul",1],["Raj",1],["Pinky Didi family – teens",2],["Birju Didi family – daughter",1],["Hetal Didi family – daughter",1]]],
+["Cinnamon","Edeka","",[["Mami",1],["Masi",1],["Motiba",1],["Kaki",1],["Hansa Foi",1],["Madhu Foi",1]]],
+["Coffee","Edeka","",[["Mahima Mom",1]]]
+];
+const KEY="indiaGifts";
+let got=new Set();try{got=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...got]))}catch(e){}};
+let mode="swipe",idx=0;
+const tot=p=>p[3].reduce((a,b)=>a+b[1],0);
+const sc=s=>s==="Rossmann"?"ross":"edeka";
+const el=h=>{const d=document.createElement("div");d.innerHTML=h.trim();return d.firstElementChild};
+const toggle=i=>{got.has(i)?got.delete(i):got.add(i);save();render()};
+function tabs(){const t=document.getElementById("tabs");t.innerHTML="";[["swipe","Swipe"],["item","Items"],["store","Stores"],["person","People"]].forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;if(k===mode)b.className="on";b.onclick=()=>{mode=k;render()};t.appendChild(b)})}
+function row(i,label,q,showStore){const p=P[i];const r=el(`<div class="row ${got.has(i)?"got":""}"><div class="box">${got.has(i)?"✓":""}</div><div style="flex:1;min-width:0"><div class="nm"></div><div class="sb"></div></div><span class="qty">×${q}</span></div>`);r.querySelector(".nm").textContent=label;const sb=r.querySelector(".sb");sb.textContent=p[2]||"";if(showStore){const c=el(`<span class="chip ${sc(p[1])}" style="margin:4px 0 0">${p[1]}</span>`);sb.after(c)}r.onclick=()=>toggle(i);return r}
+function resetBtn(v){const b=el(`<button class="reset">Clear all ticks</button>`);b.onclick=()=>{if(confirm("Clear all ticks?")){got.clear();save();idx=0;render()}};v.appendChild(b)}
+function render(){tabs();const v=document.getElementById("view");v.innerHTML="";
+if(mode==="swipe"){const left=P.map((_,i)=>i).filter(i=>!got.has(i));
+v.appendChild(el(`<div class="meta"><span>${got.size} of ${P.length} in the basket</span><span>${left.length} to go</span></div>`));
+if(!left.length){v.appendChild(el(`<div class="card" style="text-align:center;padding:48px 16px"><div style="font-size:40px">🛍️</div><div class="big" style="margin-top:8px">All gifts in the basket</div></div>`));resetBtn(v);return}
+idx=idx%left.length;const i=left[idx],p=P[i];
+const c=el(`<div class="card"><span class="chip ${sc(p[1])}">${p[1]}</span><div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:8px 0 4px"><div class="big nm2"></div><div class="bigq">×${tot(p)}</div></div><div class="sb op" style="margin-bottom:16px;font-size:14px"></div><div class="pp"></div></div>`);
+c.querySelector(".nm2").textContent=p[0];c.querySelector(".op").textContent=p[2];
+p[3].forEach(([n,q])=>{const s=document.createElement("span");s.className="chip";s.textContent=q>1?n+" ×"+q:n;c.querySelector(".pp").appendChild(s)});
+v.appendChild(c);
+const bar=el(`<div class="btns"><button aria-label="Later">↩</button><button class="ok" aria-label="Got it">✓</button></div>`);
+const [later,ok]=bar.querySelectorAll("button");
+const go=dir=>{c.style.transform=`translateX(${dir*120}%) rotate(${dir*12}deg)`;setTimeout(()=>{if(dir>0){got.add(i);save()}else idx++;render()},200)};
+later.onclick=()=>go(-1);ok.onclick=()=>go(1);v.appendChild(bar);
+v.appendChild(el(`<div class="hint">Swipe right when it's in the basket, left for later</div>`));
+let x0=null;
+c.addEventListener("pointerdown",e=>{x0=e.clientX;c.style.transition="none";c.setPointerCapture(e.pointerId)});
+c.addEventListener("pointermove",e=>{if(x0===null)return;const dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`});
+c.addEventListener("pointerup",e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;c.style.transition="transform .25s";if(Math.abs(dx)>90)go(dx>0?1:-1);else c.style.transform=""});
+return}
+if(mode==="item"){P.forEach((p,i)=>v.appendChild(row(i,p[0],tot(p),true)));resetBtn(v);return}
+if(mode==="store"){["Rossmann","Edeka"].forEach(s=>{const its=P.map((p,i)=>[p,i]).filter(([p])=>p[1]===s);const n=its.filter(([,i])=>got.has(i)).length;v.appendChild(el(`<h3><span class="chip ${sc(s)}" style="font-size:14px;margin:0">${s}</span><span style="font-size:13px;color:#777;font-weight:400">${n} of ${its.length}</span></h3>`));its.forEach(([p,i])=>v.appendChild(row(i,p[0],tot(p),false)))});resetBtn(v);return}
+if(mode==="person"){const m={};P.forEach((p,i)=>p[3].forEach(([n,q])=>{(m[n]=m[n]||[]).push([i,q])}));
+Object.keys(m).forEach(n=>{const card=el(`<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e3e1da"><div class="av"></div><div style="flex:1;min-width:0"><div class="nm" style="margin-bottom:6px"></div><div class="its"></div></div></div>`);
+card.querySelector(".av").textContent=n.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+card.querySelector(".nm").textContent=n;
+m[n].forEach(([i,q])=>{const s=document.createElement("span");s.className="chip "+sc(P[i][1]);s.style.cursor="pointer";s.textContent=(got.has(i)?"✓ ":"")+P[i][0]+(q>1?" ×"+q:"");s.onclick=()=>toggle(i);card.querySelector(".its").appendChild(s)});
+v.appendChild(card)})}}
+render();
+</script>
+</body>
+</html>
